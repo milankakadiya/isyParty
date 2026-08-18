@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat App</title>
+</head>
+
+<body>
+    <h1>Chatting</h1>
+    <input type="text" placeholder="Enter message" id="message" />
+    <button id="submitPBtn">Send Msg</button>
+    <button id="isRoomExist">isRoomExist</button>
+    <button id="getAllRooms">getAllRooms</button>
+
+    <hr />
+    <hr />
+    <input type="text" placeholder="search" id="search" />
+    <input type="text" placeholder="Enter customer id" id="customerId" />
+    <input type="text" placeholder="Enter vendor id" id="vendorId" />
+    <input type="text" placeholder="Enter sendor id" id="senderId" />
+    <input type="text" placeholder="Enter sendor role id" id="senderRoleId" />
+    <input type="text" placeholder="Enter RoomId" id="pRoomId" />
+    <input type="text" placeholder="Enter serviceId" id="serviceId" />
+    <hr>
+    <hr>
+    <h2>Req Quote</h2>
+    <input type="text" placeholder="Enter name" id="name" />
+    <input type="text" placeholder="Enter email" id="email" />
+    <input type="text" placeholder="Enter phone" id="phone" />
+    <input type="text" placeholder="Enter noOfGuests" id="noOfGuests" />
+    <input type="text" placeholder="Enter message" id="message" />
+    <input type="text" placeholder="Enter date" id="date" />
+
+    <h2>Send Quote</h2>
+    <input type="text" placeholder="Enter quoteId" id="quoteId" />
+    <input type="text" placeholder="Enter rfqTitle" id="rfqTitle" />
+    <input type="text" placeholder="Enter noOfItems" id="noOfItems" />
+    <input type="text" placeholder="Enter costPerItem" id="costPerItem" />
+    <input type="text" placeholder="Enter discount" id="discount" />
+    <input type="text" placeholder="Enter details" id="details" />
+    <input type="text" placeholder="Enter deliveryTime" id="deliveryTime" />
+    <input type="text" placeholder="Enter vendorEmail" id="vendorEmail" />
+    <input type="text" placeholder="Enter attachedFile" id="attachedFile" />
+    <input type="text" placeholder="Enter totalCost" id="totalCost" />
+
+
+    <div id="messages"></div>
+
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        var previousRoom;
+        const socket = io();
+
+        socket.on("joinedRoom", (data) => {
+            console.log("roomId", data);
+        });
+
+        // **************** join Room ***************
+        const isRoomExistBtn = document.getElementById("isRoomExist");
+
+        isRoomExistBtn.addEventListener("click", (e) => {
+            console.log("asdasdasd");
+
+            const customerId = document.getElementById("customerId").value;
+            const vendorId = document.getElementById("vendorId").value;
+            const serviceId = document.getElementById("serviceId").value;
+
+            socket.emit("isRoomExist", {
+                customerId: Number(customerId),
+                vendorId: Number(vendorId),
+                serviceId: Number(serviceId),
+            });
+
+        });
+
+        socket.on("joinRoomError", (data) => {
+            alert(data);
+        });
+        // **************** getAllRooms  ***************
+        const getAllRoomsBtn = document.getElementById("getAllRooms");
+
+        getAllRoomsBtn.addEventListener("click", (e) => {
+            const customerId = document.getElementById("customerId").value;
+            const search = document.getElementById("search").value;
+
+            socket.emit("getAllRooms", {
+                userId: Number(customerId),
+                search: search,
+            });
+
+        });
+
+        socket.on("getAllRoomsError", (data) => {
+            alert(data);
+        });
+
+        socket.on("allRooms", (data) => {
+            alert(data);
+        });
+
+        // ---------------------------------------------------------------
+
+        //******************** Show all Message *******************
+        socket.on("initialMessages", (data) => {
+            const messagesList = document.getElementById("messages");
+            data.forEach((message) => {
+                const formattedDate = new Date(message.createdAt).toLocaleString(); // Example formatting
+
+                const li = document.createElement("li");
+                li.classList.add("message"); // Add a CSS class for styling
+
+                const spanDate = document.createElement("span");
+                spanDate.classList.add("message-date"); // CSS class for date
+                spanDate.textContent = formattedDate;
+                li.appendChild(spanDate);
+
+                const spanUser = document.createElement("span");
+                spanUser.classList.add("message-user"); // CSS class for user
+                spanUser.textContent = "-- " + message.userId; // You might want to use username instead
+                li.appendChild(spanUser);
+
+                const spanMessage = document.createElement("span");
+                spanMessage.classList.add("message-content"); // CSS class for message
+                spanMessage.textContent = "--- " + message.message;
+                li.appendChild(spanMessage);
+
+                messagesList.appendChild(li);
+            });
+        });
+
+        // ************************** Send Message **************
+
+        const submitPBtn = document.getElementById("submitPBtn");
+
+        submitPBtn.addEventListener("click", (e) => {
+            const message = document.getElementById("message").value;
+            const customerId = document.getElementById("customerId").value;
+            const senderId = document.getElementById("senderId").value;
+            const senderRoleId = document.getElementById("senderRoleId").value;
+            const vendorId = document.getElementById("vendorId").value;
+            const pRoomId = document.getElementById("pRoomId").value;
+            const quoteId = document.getElementById("quoteId").value;
+            const serviceId = document.getElementById("serviceId").value;
+            let reqQuote = {
+                customerId: customerId,
+                vendorId: vendorId,
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                phone: document.getElementById("phone").value,
+                noOfGuests: document.getElementById("noOfGuests").value,
+                message: document.getElementById("message").value,
+                date: document.getElementById("date").value,
+            }
+            let sendQuote = {
+                rfqTitle: document.getElementById("rfqTitle").value,
+                noOfItems: document.getElementById("noOfItems").value,
+                costPerItem: document.getElementById("costPerItem").value,
+                discount: document.getElementById("discount").value,
+                details: document.getElementById("details").value,
+                deliveryTime: document.getElementById("deliveryTime").value,
+                vendorEmail: document.getElementById("vendorEmail").value,
+                attachedFile: document.getElementById("attachedFile").value,
+                totalCost: Number(document.getElementById("totalCost").value),
+            }
+
+            console.log(message, customerId, senderId, senderRoleId, vendorId, pRoomId);
+            let data = {
+                customerId: Number(customerId),
+                vendorId: Number(vendorId),
+                senderId: Number(senderId),
+                senderRoleId: Number(senderRoleId),
+                serviceId: Number(serviceId),
+                roomId: pRoomId ? Number(pRoomId) : null,
+                message: message,
+                reqQuote: reqQuote,
+                sendQuote: sendQuote,
+                quoteId: quoteId,
+            };
+            socket.emit("sendMessage", data);
+        });
+
+        socket.on("message", (data) => {
+            console.log("in message action", data);
+            const messagesList = document.getElementById("messages");
+            const li = document.createElement("li");
+            li.textContent = `${data.timeStamp} - ${data.roomName}: ${data.message}`;
+            messagesList.appendChild(li);
+        });
+
+        socket.on("sendMessageError", (data) => {
+            console.log("sendMessageError", data);
+            alert(data);
+        });
+
+    </script>
+</body>
+
+</html>

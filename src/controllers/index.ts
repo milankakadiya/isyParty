@@ -1,0 +1,24 @@
+import { appInfoService, badgesService, categoriesService, fileService, servicesService, socketService, subscriptionConfigsService, userService, vendorService, citiesService, webhookService } from "@src/services";
+import { UserController } from "./user.controller";
+import { AppInfoController } from "./appInfo.controller";
+import { VendorController } from "./vendorProfile.controller";
+import { ServicesController } from "./services.controller";
+import { CategoriesController } from "./categories.controller";
+import { FileController } from "./file.controller";
+import { SocketController } from "./socket.controller";
+import { BadgesController } from "./badges.controller";
+import { SubscriptionConfigsController } from "./subscriptionConfigs.controller";
+import { CitiesController } from "./cities.controller";
+import { WebhookController } from "./webhook.controller";
+
+export const userController: UserController = new UserController(userService);
+export const appInfoController: AppInfoController = new AppInfoController(appInfoService);
+export const vendorController: VendorController = new VendorController(vendorService);
+export const servicesController: ServicesController = new ServicesController(servicesService);
+export const categoriesController: CategoriesController = new CategoriesController(categoriesService);
+export const fileController: FileController = new FileController(fileService);
+export const socketController: SocketController = new SocketController(socketService);
+export const badgesController: BadgesController = new BadgesController(badgesService);
+export const subscriptionConfigsController: SubscriptionConfigsController = new SubscriptionConfigsController(subscriptionConfigsService);
+export const citiesController: CitiesController = new CitiesController(citiesService);
+export const webhookController: WebhookController = new WebhookController(webhookService);
